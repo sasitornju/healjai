@@ -1,0 +1,390 @@
+{
+  "entities": {
+    "SharedItem": {
+      "title": "SharedItem",
+      "description": "Shared photo and additional data item stored in Firestore and synced with Google Sheets and Google Drive.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short title for the shared photo or data record."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Detailed description or story for the shared item."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ภาพกิจกรรม", "โครงการแบ่งปัน", "ความประทับใจ", "ข้อมูลเพิ่มเติม"],
+          "description": "Category label in Thai."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|https://.*)$",
+          "description": "HTTPS image URL or Google Drive thumbnail/view URL."
+        },
+        "driveFileId": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Optional Google Drive file ID."
+        },
+        "driveWebViewLink": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|https://.*)$",
+          "description": "Optional Google Drive webViewLink."
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Department or contributor group name."
+        },
+        "extraNote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Additional structured metadata or link note."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["app", "google_sheet"],
+          "description": "Origin of the record."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["shared", "private"],
+          "description": "Visibility scope."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator."
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "category",
+        "imageUrl",
+        "driveFileId",
+        "driveWebViewLink",
+        "department",
+        "extraNote",
+        "source",
+        "visibility",
+        "ownerUid",
+        "ownerName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserWorkspaceConfig": {
+      "title": "UserWorkspaceConfig",
+      "description": "Per-user connected Google Sheet metadata (never stores OAuth tokens).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Connected Google Spreadsheet ID."
+        },
+        "spreadsheetTitle": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Spreadsheet display title."
+        },
+        "spreadsheetUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|https://.*)$",
+          "description": "Direct URL to the Google Sheet."
+        },
+        "selectedTab": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Currently selected sheet tab name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "spreadsheetId",
+        "spreadsheetTitle",
+        "spreadsheetUrl",
+        "selectedTab",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GiveGrowProjectDoc": {
+      "title": "GiveGrowProjectDoc",
+      "description": "Monthly Give & Grow project configuration managed by Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Project document ID."
+        },
+        "monthIndex": {
+          "type": "number",
+          "description": "Month number 1..12."
+        },
+        "monthName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Thai month name."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "upcoming"],
+          "description": "Project status."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Project title."
+        },
+        "shortDesc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Short calendar card description."
+        },
+        "fullDesc": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Full project description."
+        },
+        "impactGoal": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Impact goal text."
+        },
+        "icon": {
+          "type": "string",
+          "enum": ["calendar", "sprout", "books", "runner", "bag", "gift"],
+          "description": "Fallback SVG icon identifier."
+        },
+        "headerGradient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Tailwind gradient classes."
+        },
+        "customImageUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|https://.*)$",
+          "description": "Optional HTTPS image URL for project cover."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility flag for calendar display."
+        },
+        "submissionsClosed": {
+          "type": "boolean",
+          "description": "Whether participant interest sign-ups and idea submissions are closed for this month."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "monthIndex",
+        "monthName",
+        "status",
+        "title",
+        "shortDesc",
+        "fullDesc",
+        "impactGoal",
+        "icon",
+        "headerGradient",
+        "customImageUrl",
+        "visibility",
+        "updatedAt"
+      ]
+    },
+    "GiveGrowRegistrationDoc": {
+      "title": "GiveGrowRegistrationDoc",
+      "description": "Department interest registration submitted for a Give & Grow monthly project (Admin-only list).",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target project ID."
+        },
+        "monthName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Month name."
+        },
+        "projectTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Project title."
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Department name."
+        },
+        "interested": {
+          "type": "boolean",
+          "description": "Whether the department expressed interest."
+        },
+        "submittedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user UID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp."
+        }
+      },
+      "required": [
+        "projectId",
+        "monthName",
+        "projectTitle",
+        "department",
+        "interested",
+        "submittedByUid",
+        "createdAt"
+      ]
+    },
+    "ProjectIdeaDoc": {
+      "title": "ProjectIdeaDoc",
+      "description": "User-submitted idea for an upcoming Give & Grow month (Admin-only list).",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Target month project ID."
+        },
+        "monthName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Month name."
+        },
+        "idea": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 500,
+          "description": "Proposed project idea."
+        },
+        "submittedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user UID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp."
+        }
+      },
+      "required": [
+        "projectId",
+        "monthName",
+        "idea",
+        "submittedByUid",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/sharedItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/SharedItem"
+      },
+      "description": "Community-shared photos and additional records synced with Google Sheets and Google Drive."
+    },
+    "/userConfigs/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserWorkspaceConfig"
+      },
+      "description": "Private per-user connected Google Sheet configuration."
+    },
+    "/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/GiveGrowProjectDoc"
+      },
+      "description": "12-month Give & Grow projects managed by Admin and readable publicly."
+    },
+    "/registrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/GiveGrowRegistrationDoc"
+      },
+      "description": "Department interest sign-ups readable only by the submitter or Admin."
+    },
+    "/ideas/{ideaId}": {
+      "schema": {
+        "$ref": "#/entities/ProjectIdeaDoc"
+      },
+      "description": "Upcoming month project ideas readable only by the submitter or Admin."
+    }
+  }
+}

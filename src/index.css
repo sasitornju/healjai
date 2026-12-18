@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+  }
+}
+
+@keyframes gentle-shake {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  15% { transform: rotate(-6deg) translateY(-3px); }
+  30% { transform: rotate(6deg) translateY(-5px); }
+  45% { transform: rotate(-5deg) translateY(-3px); }
+  60% { transform: rotate(5deg) translateY(-4px); }
+  75% { transform: rotate(-3deg) translateY(-2px); }
+  90% { transform: rotate(2deg) translateY(0); }
+}
+
+@keyframes jar-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-4deg) scale(1.03); }
+  45% { transform: rotate(4deg) scale(1.04); }
+  70% { transform: rotate(-2.5deg) scale(1.02); }
+}
+
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes overlay-fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes sunburst-spin {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg) scale(0.7);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.9;
+    transform: rotate(50deg) scale(1.12);
+  }
+}
+
+@keyframes halo-ring-pulse {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes hero-icon-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.42) translateY(22px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.12) translateY(-6px);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(0.98) translateY(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-2px);
+  }
+}
+
+@keyframes sparkle-twinkle-fast {
+  0%, 100% {
+    opacity: 0.15;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(35deg);
+  }
+}
+
+@keyframes sparkle-twinkle-slow {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(-35deg);
+  }
+}
+
+@keyframes star-burst-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) rotate(-18deg);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38) rotate(22deg);
+  }
+}
+
+@keyframes star-burst-outer {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(12deg);
+  }
+  40% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.58) rotate(-16deg);
+  }
+}
+
+@keyframes overlay-fade-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes modal-unveil {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tarot-unveil {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) rotateY(14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.02) rotateY(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+}
+
+@keyframes card-ignite {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.04) translateY(-4px);
+  }
+  100% {
+    transform: scale(1.02) translateY(-2px);
+  }
+}
+
+@keyframes lingering-sparkle-float {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) translateY(8px) rotate(0deg);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-4px) rotate(35deg);
+  }
+  68% {
+    opacity: 0.85;
+    transform: scale(0.95) translateY(-10px) rotate(75deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) translateY(-18px) rotate(120deg);
+  }
+}
+
+.animate-gentle-shake {
+  animation: gentle-shake 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-jar-wiggle {
+  animation: jar-wiggle 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-card-reveal {
+  animation: card-reveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-overlay-fade-in {
+  animation: overlay-fade-in 0.22s ease-out forwards;
+}
+
+.animate-overlay-fade-out {
+  animation: overlay-fade-out 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-unveil {
+  animation: modal-unveil 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tarot-unveil {
+  animation: tarot-unveil 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-card-ignite {
+  animation: card-ignite 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lingering-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lingering-sparkle-float 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lingering-sparkle-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lingering-sparkle-float 2.1s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
+}
+
+.animate-sunburst-spin {
+  animation: sunburst-spin 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-halo-ring {
+  animation: halo-ring-pulse 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-halo-ring-delayed {
+  animation: halo-ring-pulse 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+}
+
+.animate-hero-icon-pop {
+  animation: hero-icon-pop 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-sparkle-fast {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle-twinkle-fast 0.65s ease-in-out infinite;
+}
+
+.animate-sparkle-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle-twinkle-slow 0.85s ease-in-out infinite;
+}
+
+.animate-star-burst-ring {
+  transform-origin: 500px 350px;
+  animation: star-burst-ring 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-star-burst-outer {
+  transform-origin: 500px 350px;
+  animation: star-burst-outer 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-shake,
+  .animate-jar-wiggle,
+  .animate-card-reveal,
+  .animate-overlay-fade-in,
+  .animate-overlay-fade-out,
+  .animate-modal-unveil,
+  .animate-tarot-unveil,
+  .animate-card-ignite,
+  .animate-lingering-sparkle,
+  .animate-lingering-sparkle-delay,
+  .animate-sunburst-spin,
+  .animate-halo-ring,
+  .animate-halo-ring-delayed,
+  .animate-hero-icon-pop,
+  .animate-sparkle-fast,
+  .animate-sparkle-slow,
+  .animate-star-burst-ring,
+  .animate-star-burst-outer {
+    animation: none;
+  }
+}

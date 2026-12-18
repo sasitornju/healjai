@@ -1,0 +1,276 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'sasitorn.drdeer@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isHttpsOrEmpty(val) {
+      return val is string && val.size() <= 1000 && val.matches('^(|https://.*)$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSharedItem(data) {
+      return data.keys().hasAll([
+          'title', 'description', 'category', 'imageUrl', 'driveFileId',
+          'driveWebViewLink', 'department', 'extraNote', 'source',
+          'visibility', 'ownerUid', 'ownerName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'description', 'category', 'imageUrl', 'driveFileId',
+          'driveWebViewLink', 'department', 'extraNote', 'source',
+          'visibility', 'ownerUid', 'ownerName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.description is string && data.description.size() <= 1000 &&
+        data.category in ['ภาพกิจกรรม', 'โครงการแบ่งปัน', 'ความประทับใจ', 'ข้อมูลเพิ่มเติม'] &&
+        isHttpsOrEmpty(data.imageUrl) &&
+        data.driveFileId is string && data.driveFileId.size() <= 160 && data.driveFileId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        isHttpsOrEmpty(data.driveWebViewLink) &&
+        data.department is string && data.department.size() <= 120 &&
+        data.extraNote is string && data.extraNote.size() <= 500 &&
+        data.source in ['app', 'google_sheet'] &&
+        data.visibility in ['shared', 'private'] &&
+        isValidId(data.ownerUid) &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserWorkspaceConfig(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'spreadsheetId', 'spreadsheetTitle',
+          'spreadsheetUrl', 'selectedTab', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid', 'spreadsheetId', 'spreadsheetTitle',
+          'spreadsheetUrl', 'selectedTab', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.spreadsheetId is string && data.spreadsheetId.size() <= 160 && data.spreadsheetId.matches('^[a-zA-Z0-9_\\-]*$') &&
+        data.spreadsheetTitle is string && data.spreadsheetTitle.size() <= 200 &&
+        isHttpsOrEmpty(data.spreadsheetUrl) &&
+        data.selectedTab is string && data.selectedTab.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProjectDoc(data) {
+      return data.keys().hasAll([
+          'id', 'monthIndex', 'monthName', 'status', 'title', 'shortDesc',
+          'fullDesc', 'impactGoal', 'icon', 'headerGradient',
+          'customImageUrl', 'visibility', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'monthIndex', 'monthName', 'status', 'title', 'shortDesc',
+          'fullDesc', 'impactGoal', 'icon', 'headerGradient',
+          'customImageUrl', 'visibility', 'submissionsClosed', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.monthIndex is int && data.monthIndex >= 1 && data.monthIndex <= 12 &&
+        data.monthName is string && data.monthName.size() >= 1 && data.monthName.size() <= 40 &&
+        data.status in ['active', 'upcoming'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.shortDesc is string && data.shortDesc.size() >= 1 && data.shortDesc.size() <= 300 &&
+        data.fullDesc is string && data.fullDesc.size() <= 1500 &&
+        data.impactGoal is string && data.impactGoal.size() <= 300 &&
+        data.icon in ['calendar', 'sprout', 'books', 'runner', 'bag', 'gift'] &&
+        data.headerGradient is string && data.headerGradient.size() >= 1 && data.headerGradient.size() <= 120 &&
+        isHttpsOrEmpty(data.customImageUrl) &&
+        data.visibility == 'public' &&
+        (!('submissionsClosed' in data) || data.submissionsClosed is bool) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'projectId', 'monthName', 'projectTitle', 'department',
+          'interested', 'submittedByUid', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'projectId', 'monthName', 'projectTitle', 'department',
+          'interested', 'submittedByUid', 'createdAt'
+        ]) &&
+        isValidId(data.projectId) &&
+        data.monthName is string && data.monthName.size() >= 1 && data.monthName.size() <= 40 &&
+        data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 140 &&
+        data.department is string && data.department.size() >= 2 && data.department.size() <= 120 &&
+        data.interested is bool && data.interested == true &&
+        isValidId(data.submittedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidIdea(data) {
+      return data.keys().hasAll([
+          'projectId', 'monthName', 'idea', 'submittedByUid', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'projectId', 'monthName', 'idea', 'submittedByUid', 'createdAt'
+        ]) &&
+        isValidId(data.projectId) &&
+        data.monthName is string && data.monthName.size() >= 1 && data.monthName.size() <= 40 &&
+        data.idea is string && data.idea.size() >= 4 && data.idea.size() <= 500 &&
+        isValidId(data.submittedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Startup connection check document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // Admin registry (read-only by self)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Shared photos & additional data synced with Google Sheets & Drive
+    match /sharedItems/{itemId} {
+      allow get: if isValidId(itemId) && isVerifiedUser() && (
+        existing().visibility == 'shared' ||
+        existing().ownerUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.visibility == 'shared' ||
+        resource.data.ownerUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidSharedItem(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidSharedItem(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'description', 'category', 'imageUrl', 'driveFileId',
+          'driveWebViewLink', 'department', 'extraNote', 'visibility', 'updatedAt'
+        ]) &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+      allow delete: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Per-user Google Sheets metadata
+    match /userConfigs/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && request.auth.uid == userId;
+      allow list: if isVerifiedUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserWorkspaceConfig(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserWorkspaceConfig(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'spreadsheetId', 'spreadsheetTitle', 'spreadsheetUrl', 'selectedTab', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 12-Month Give & Grow Projects (Publicly readable, Admin writable)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().visibility == 'public' || isAdmin());
+      allow list: if resource.data.visibility == 'public' || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProjectDoc(incoming()) &&
+        incoming().id == projectId &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(projectId) &&
+        isValidProjectDoc(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'title', 'shortDesc', 'fullDesc', 'impactGoal',
+          'icon', 'headerGradient', 'customImageUrl', 'submissionsClosed', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(projectId) && isAdmin();
+    }
+
+    // Give & Grow department interest sign-ups (Admin-only list, owner can view own)
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId) && isVerifiedUser() && (
+        existing().submittedByUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.submittedByUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(registrationId) &&
+        isValidRegistration(incoming()) &&
+        incoming().submittedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(registrationId) && isAdmin();
+    }
+
+    // Upcoming month project ideas (Admin-only list, owner can view own)
+    match /ideas/{ideaId} {
+      allow get: if isValidId(ideaId) && isVerifiedUser() && (
+        existing().submittedByUid == request.auth.uid || isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.submittedByUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(ideaId) &&
+        isValidIdea(incoming()) &&
+        incoming().submittedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(ideaId) && isAdmin();
+    }
+  }
+}

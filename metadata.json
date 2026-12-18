@@ -1,0 +1,6 @@
+{
+  "name": "ส่งใจ · Give & Grow",
+  "description": "พื้นที่เติมพลังใจด้วยโหลสุ่มข้อความ เปิดไพ่คำคม เซียมซีใจฟู และปฏิทินโครงการแบ่งปันน้ำใจตลอดทั้งปี",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
